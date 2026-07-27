@@ -1,0 +1,52 @@
+from typing import Any
+
+from coreldraw_mcp.backend import Backend
+from coreldraw_mcp.logger import get_logger
+
+logger = get_logger(__name__)
+
+
+class COMBackend(Backend):
+    def connect(self) -> bool:
+        msg = "COMBackend not yet implemented"
+        raise NotImplementedError(msg)
+
+    def disconnect(self) -> bool:
+        msg = "COMBackend not yet implemented"
+        raise NotImplementedError(msg)
+
+    def new_document(
+        self, name: str, width: float, height: float, units: str
+    ) -> dict[str, Any]:
+        msg = "COMBackend not yet implemented"
+        raise NotImplementedError(msg)
+
+    def open_document(self, path: str) -> dict[str, Any]:
+        msg = "COMBackend not yet implemented"
+        raise NotImplementedError(msg)
+
+    def save_document(self, path: str | None = None) -> dict[str, Any]:
+        msg = "COMBackend not yet implemented"
+        raise NotImplementedError(msg)
+
+    def draw_rectangle(
+        self, x: float, y: float, width: float, height: float
+    ) -> dict[str, Any]:
+        msg = "COMBackend not yet implemented"
+        raise NotImplementedError(msg)
+
+    def draw_circle(
+        self, x: float, y: float, radius: float
+    ) -> dict[str, Any]:
+        msg = "COMBackend not yet implemented"
+        raise NotImplementedError(msg)
+
+    def add_text(
+        self, x: float, y: float, text: str, font_size: float = 12
+    ) -> dict[str, Any]:
+        msg = "COMBackend not yet implemented"
+        raise NotImplementedError(msg)
+
+    def export_pdf(self, path: str) -> dict[str, Any]:
+        msg = "COMBackend not yet implemented"
+        raise NotImplementedError(msg)

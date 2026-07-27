@@ -1,18 +1,21 @@
 from mcp.server.fastmcp import FastMCP
 
+from coreldraw_mcp.backend import create_backend
 from coreldraw_mcp.logger import get_logger
 
 logger = get_logger(__name__)
 
 mcp = FastMCP(
     name="CorelDRAW MCP",
-    instructions="MCP server for automating CorelDRAW."
+    instructions="MCP server for automating CorelDRAW.",
 )
 
 
 def _register_tools() -> None:
     from coreldraw_mcp.registry import register_all
-    register_all(mcp)
+
+    backend = create_backend("mock")
+    register_all(mcp, backend)
     logger.info("Tools registered with server")
 
 
