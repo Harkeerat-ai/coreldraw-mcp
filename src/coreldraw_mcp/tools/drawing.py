@@ -5,7 +5,7 @@ from coreldraw_mcp.logger import get_logger
 if TYPE_CHECKING:
     from mcp.server.fastmcp import FastMCP
 
-    from coreldraw_mcp.backend import Backend
+    from coreldraw_mcp.api.backend import Backend
 
 logger = get_logger(__name__)
 

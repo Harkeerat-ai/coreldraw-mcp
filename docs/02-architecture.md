@@ -21,65 +21,85 @@ CorelDRAW MCP is a [Model Context Protocol](https://modelcontextprotocol.io) ser
 └──────┴──────┴──────┴──────┴──────┘
           │
           ▼
-  Backend Interface (ABC)
+  Backend Interface (api/backend.py)
           │
-          ├── MockBackend (dev/test)
-          └── COMBackend  (CorelDRAW)
+          ├── MockBackend → DocumentManager → Document Model
+          └── COMBackend  → CorelDRAW (future)
 ```
 
-## Key Design Principles
+## Layering Rules
 
-- **Backend Abstraction** — Tools never talk directly to CorelDRAW. They talk to a `Backend` interface. Swapping `MockBackend` for `COMBackend` requires zero tool changes.
-- **Plugin Registration** — Each tool module exposes a `register(mcp, backend)` function. The registry collects all modules and passes them the shared `FastMCP` instance and backend.
-- **Thin Tools** — MCP tools validate input, call a backend method, and return the result. No business logic lives in tools.
+```
+┌────────────────────────────────────────────┐
+│  api/        Backend interface + factory    │
+├────────────────────────────────────────────┤
+│  tools/      MCP tool definitions (thin)    │
+├────────────────────────────────────────────┤
+│  backends/   Concrete backend impls         │
+├────────────────────────────────────────────┤
+│  services/   Business logic (managers)      │
+├────────────────────────────────────────────┤
+│  domain/     Pure data objects + exceptions │
+└────────────────────────────────────────────┘
+```
+
+- **Domain** — knows nothing about MCP or CorelDRAW
+- **Services** — manipulate domain objects
+- **Backends** — translate between services and external systems
+- **Tools** — expose backend functionality to MCP
 
 ## Project Structure
 
 ```
 src/coreldraw_mcp/
-├── __init__.py          # Exports the FastMCP instance
-├── __main__.py          # Entry point for `python -m coreldraw_mcp`
-├── server.py            # FastMCP creation, backend init, main()
-├── registry.py          # Collects and registers all tool modules
-├── backend.py           # Backend ABC + factory + data models
-├── config.py            # Configuration (future use)
-├── logger.py            # Logging utilities
-├── tools/               # Tool modules
+├── api/
+│   ├── __init__.py        # Re-exports Backend
+│   ├── backend.py         # Backend ABC interface
+│   └── factory.py         # create_backend(kind)
+├── backends/
 │   ├── __init__.py
-│   ├── health.py        # ping, server_info
-│   ├── documents.py     # create_document
-│   ├── drawing.py       # draw_rectangle
-│   ├── text.py          # (placeholder)
-│   ├── layers.py        # (placeholder)
-│   └── export.py        # (placeholder)
-├── backends/            # Backend implementations
+│   ├── mock_backend.py    # Delegates to DocumentManager
+│   └── com_backend.py     # CorelDRAW COM (future)
+├── domain/
 │   ├── __init__.py
-│   ├── mock_backend.py  # In-memory mock for dev/test
-│   └── com_backend.py   # CorelDRAW COM automation (future)
-├── models/              # Data models (future)
-└── utils/               # Shared utilities (future)
+│   ├── document.py        # Document dataclass
+│   ├── page.py            # Page dataclass
+│   └── exceptions.py      # Custom exceptions
+├── services/
+│   ├── __init__.py
+│   ├── document_manager.py
+│   └── id_generator.py
+├── tools/
+│   ├── health.py          # ping, server_info
+│   ├── documents.py       # create_document, list, get/set active, close
+│   ├── drawing.py         # draw_rectangle
+│   ├── text.py            # (placeholder)
+│   ├── layers.py          # (placeholder)
+│   └── export.py          # (placeholder)
+├── server.py              # FastMCP creation + main()
+├── registry.py            # Collects and registers tools
+├── config.py              # Configuration (future)
+└── logger.py              # Logging utilities
 ```
 
-## Backend Interface
+## Tool Registration Pattern
 
-`backend.py` defines `Backend` (ABC), `create_backend(kind)` factory, and shared data models (`DocumentInfo`, `RectangleInfo`, `ActionRecord`).
+Each tool module under `tools/` exposes a `register(mcp, backend)` function:
 
-| Method | Parameters | Returns |
-|--------|-----------|---------|
-| `connect()` | — | `bool` |
-| `disconnect()` | — | `bool` |
-| `new_document()` | name, width, height, units | `dict` |
-| `open_document()` | path | `dict` |
-| `save_document()` | path (optional) | `dict` |
-| `draw_rectangle()` | x, y, width, height | `dict` |
-| `draw_circle()` | x, y, radius | `dict` |
-| `add_text()` | x, y, text, font_size | `dict` |
-| `export_pdf()` | path | `dict` |
+```python
+def register(mcp: "FastMCP", backend: "Backend") -> None:
+    @mcp.tool()
+    def my_tool(param: str) -> dict:
+        """Tool description."""
+        return backend.some_method(param)
+```
+
+The `registry.py` module collects all tool modules and calls their register functions.
 
 ## Server Lifecycle
 
 1. `server.py` creates a `FastMCP` instance
 2. `_register_tools()` creates the backend via `create_backend("mock")`
-3. `registry.register_all(mcp, backend)` imports each tool module and calls `register(mcp, backend)`
+3. `registry.register_all(mcp, backend)` imports each tool module and calls `register()`
 4. Each tool module registers its tools via `@mcp.tool()` decorators
 5. `mcp.run(transport="stdio")` starts listening for MCP clients

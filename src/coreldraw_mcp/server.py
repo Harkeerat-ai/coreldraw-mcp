@@ -1,6 +1,6 @@
 from mcp.server.fastmcp import FastMCP
 
-from coreldraw_mcp.backend import create_backend
+from coreldraw_mcp.api.factory import create_backend
 from coreldraw_mcp.logger import get_logger
 
 logger = get_logger(__name__)

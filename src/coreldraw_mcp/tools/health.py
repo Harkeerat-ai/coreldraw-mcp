@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING, Any
 
-from coreldraw_mcp.backend import Backend
+from coreldraw_mcp.api.backend import Backend
 from coreldraw_mcp.logger import get_logger
 
 if TYPE_CHECKING:

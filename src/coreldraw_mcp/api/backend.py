@@ -1,30 +1,5 @@
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
 from typing import Any
-
-
-@dataclass
-class DocumentInfo:
-    document_id: str
-    name: str
-    width: float
-    height: float
-    units: str
-
-
-@dataclass
-class RectangleInfo:
-    x: float
-    y: float
-    width: float
-    height: float
-
-
-@dataclass
-class ActionRecord:
-    action: str
-    params: dict[str, Any] = field(default_factory=dict)
-    result: Any = None
 
 
 class Backend(ABC):
@@ -35,9 +10,21 @@ class Backend(ABC):
     def disconnect(self) -> bool: ...
 
     @abstractmethod
-    def new_document(
+    def create_document(
         self, name: str, width: float, height: float, units: str
     ) -> dict[str, Any]: ...
+
+    @abstractmethod
+    def list_documents(self) -> list[dict[str, Any]]: ...
+
+    @abstractmethod
+    def get_active_document(self) -> dict[str, Any] | None: ...
+
+    @abstractmethod
+    def set_active_document(self, doc_id: str) -> dict[str, Any]: ...
+
+    @abstractmethod
+    def close_document(self, doc_id: str) -> dict[str, Any]: ...
 
     @abstractmethod
     def open_document(self, path: str) -> dict[str, Any]: ...
@@ -62,14 +49,3 @@ class Backend(ABC):
 
     @abstractmethod
     def export_pdf(self, path: str) -> dict[str, Any]: ...
-
-
-def create_backend(kind: str = "mock") -> Backend:
-    if kind == "mock":
-        from coreldraw_mcp.backends.mock_backend import MockBackend
-        return MockBackend()
-    if kind == "com":
-        from coreldraw_mcp.backends.com_backend import COMBackend
-        return COMBackend()
-    msg = f"Unknown backend kind: {kind}"
-    raise ValueError(msg)

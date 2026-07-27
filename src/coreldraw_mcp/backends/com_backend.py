@@ -1,6 +1,6 @@
 from typing import Any
 
-from coreldraw_mcp.backend import Backend
+from coreldraw_mcp.api.backend import Backend
 from coreldraw_mcp.logger import get_logger
 
 logger = get_logger(__name__)
@@ -15,9 +15,25 @@ class COMBackend(Backend):
         msg = "COMBackend not yet implemented"
         raise NotImplementedError(msg)
 
-    def new_document(
+    def create_document(
         self, name: str, width: float, height: float, units: str
     ) -> dict[str, Any]:
+        msg = "COMBackend not yet implemented"
+        raise NotImplementedError(msg)
+
+    def list_documents(self) -> list[dict[str, Any]]:
+        msg = "COMBackend not yet implemented"
+        raise NotImplementedError(msg)
+
+    def get_active_document(self) -> dict[str, Any] | None:
+        msg = "COMBackend not yet implemented"
+        raise NotImplementedError(msg)
+
+    def set_active_document(self, doc_id: str) -> dict[str, Any]:
+        msg = "COMBackend not yet implemented"
+        raise NotImplementedError(msg)
+
+    def close_document(self, doc_id: str) -> dict[str, Any]:
         msg = "COMBackend not yet implemented"
         raise NotImplementedError(msg)
 
