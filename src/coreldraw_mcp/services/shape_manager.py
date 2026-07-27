@@ -1,7 +1,11 @@
 from typing import Any
 
 from coreldraw_mcp.domain.circle import Circle
-from coreldraw_mcp.domain.exceptions import NoActiveDocumentError
+from coreldraw_mcp.domain.exceptions import (
+    InvalidDimensionsError,
+    NoActiveDocumentError,
+    ShapeNotFoundError,
+)
 from coreldraw_mcp.domain.rectangle import Rectangle
 from coreldraw_mcp.domain.shape import Shape
 from coreldraw_mcp.logger import get_logger
@@ -31,6 +35,12 @@ class ShapeManager:
         corner_radius: float = 0,
         name: str = "Rectangle",
     ) -> Rectangle:
+        if width <= 0:
+            raise InvalidDimensionsError(f"Rectangle width must be positive, got {width}")
+        if height <= 0:
+            raise InvalidDimensionsError(f"Rectangle height must be positive, got {height}")
+        if corner_radius < 0:
+            raise InvalidDimensionsError(f"Corner radius must be non-negative, got {corner_radius}")
         shape = Rectangle(
             id=generate_shape_id(),
             name=name,
@@ -51,6 +61,8 @@ class ShapeManager:
         radius: float,
         name: str = "Circle",
     ) -> Circle:
+        if radius <= 0:
+            raise InvalidDimensionsError(f"Circle radius must be positive, got {radius}")
         shape = Circle(
             id=generate_shape_id(),
             name=name,
@@ -70,8 +82,7 @@ class ShapeManager:
     def get_shape(self, shape_id: str) -> Shape:
         shape = self._shapes.get(shape_id)
         if shape is None:
-            msg = f"Shape not found: {shape_id}"
-            raise ValueError(msg)
+            raise ShapeNotFoundError(shape_id)
         return shape
 
     def list_shapes(self) -> list[Shape]:

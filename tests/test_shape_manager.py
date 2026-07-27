@@ -1,6 +1,6 @@
 import pytest
 
-from coreldraw_mcp.domain.exceptions import NoActiveDocumentError
+from coreldraw_mcp.domain.exceptions import InvalidDimensionsError, NoActiveDocumentError, ShapeNotFoundError
 from coreldraw_mcp.services.document_manager import DocumentManager
 from coreldraw_mcp.services.shape_manager import ShapeManager
 
@@ -46,6 +46,26 @@ class TestCreateRectangle:
         with pytest.raises(NoActiveDocumentError):
             sm.create_rectangle(0, 0, 10, 10)
 
+    def test_raises_for_negative_width(self, shape_mgr: ShapeManager) -> None:
+        with pytest.raises(InvalidDimensionsError):
+            shape_mgr.create_rectangle(0, 0, -10, 10)
+
+    def test_raises_for_zero_width(self, shape_mgr: ShapeManager) -> None:
+        with pytest.raises(InvalidDimensionsError):
+            shape_mgr.create_rectangle(0, 0, 0, 10)
+
+    def test_raises_for_negative_height(self, shape_mgr: ShapeManager) -> None:
+        with pytest.raises(InvalidDimensionsError):
+            shape_mgr.create_rectangle(0, 0, 10, -5)
+
+    def test_raises_for_zero_height(self, shape_mgr: ShapeManager) -> None:
+        with pytest.raises(InvalidDimensionsError):
+            shape_mgr.create_rectangle(0, 0, 10, 0)
+
+    def test_raises_for_negative_corner_radius(self, shape_mgr: ShapeManager) -> None:
+        with pytest.raises(InvalidDimensionsError):
+            shape_mgr.create_rectangle(0, 0, 10, 10, -1)
+
 
 class TestCreateCircle:
     def test_creates_circle_with_given_fields(self, shape_mgr: ShapeManager) -> None:
@@ -61,6 +81,14 @@ class TestCreateCircle:
     def test_bounds_accounts_for_radius(self, shape_mgr: ShapeManager) -> None:
         circle = shape_mgr.create_circle(50, 50, 25)
         assert circle.bounds == (25, 25, 50, 50)
+
+    def test_raises_for_negative_radius(self, shape_mgr: ShapeManager) -> None:
+        with pytest.raises(InvalidDimensionsError):
+            shape_mgr.create_circle(0, 0, -5)
+
+    def test_raises_for_zero_radius(self, shape_mgr: ShapeManager) -> None:
+        with pytest.raises(InvalidDimensionsError):
+            shape_mgr.create_circle(0, 0, 0)
 
 
 class TestListShapes:
@@ -89,7 +117,7 @@ class TestGetShape:
         assert fetched.x == 10
 
     def test_raises_for_invalid_id(self, shape_mgr: ShapeManager) -> None:
-        with pytest.raises(ValueError, match="Shape not found"):
+        with pytest.raises(ShapeNotFoundError):
             shape_mgr.get_shape("shape-invalid")
 
 
@@ -100,13 +128,13 @@ class TestDeleteShape:
         assert len(shape_mgr.list_shapes()) == 0
 
     def test_raises_for_invalid_id(self, shape_mgr: ShapeManager) -> None:
-        with pytest.raises(ValueError, match="Shape not found"):
+        with pytest.raises(ShapeNotFoundError):
             shape_mgr.delete_shape("shape-invalid")
 
     def test_raises_for_already_deleted(self, shape_mgr: ShapeManager) -> None:
         rect = shape_mgr.create_rectangle(0, 0, 10, 10)
         shape_mgr.delete_shape(rect.id)
-        with pytest.raises(ValueError, match="Shape not found"):
+        with pytest.raises(ShapeNotFoundError):
             shape_mgr.delete_shape(rect.id)
 
 
