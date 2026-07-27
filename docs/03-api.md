@@ -38,48 +38,19 @@ Create a new document with the specified dimensions.
 | `height` | `float` | `297` | Page height |
 | `units` | `str` | `"mm"` | Unit of measurement |
 
-**Returns:**
-
-```json
-{
-    "success": true,
-    "document_id": "doc-8f1fcb51",
-    "name": "Untitled",
-    "width": 210,
-    "height": 297,
-    "units": "mm",
-    "pages": 1,
-    "created_at": "2026-07-27T16:00:00",
-    "modified_at": "2026-07-27T16:00:00"
-}
-```
+**Returns:** Document object.
 
 ### `list_documents`
 
 List all open documents.
 
-**Returns:**
-
-```json
-[
-    {
-        "document_id": "doc-8f1fcb51",
-        "name": "Untitled",
-        "width": 210,
-        "height": 297,
-        "units": "mm",
-        "pages": 1,
-        "created_at": "...",
-        "modified_at": "..."
-    }
-]
-```
+**Returns:** Array of document objects.
 
 ### `get_active_document`
 
 Get the currently active document.
 
-**Returns:** Document object or `null` if no active document.
+**Returns:** Document object or `null`.
 
 ### `set_active_document`
 
@@ -103,41 +74,93 @@ Close a document by ID.
 |------|------|-------------|
 | `doc_id` | `str` | Document UUID to close |
 
-**Returns:**
+**Returns:** `{"success": true, "document_id": "..."}`
 
-```json
-{
-    "success": true,
-    "document_id": "doc-8f1fcb51"
-}
-```
-
-## Drawing Tools
+## Shape Tools
 
 ### `draw_rectangle`
 
-Draw a rectangle at the specified position and size.
+Create a rectangle shape on the active document.
+
+**Parameters:**
+
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `x` | `float` | — | Left edge position |
+| `y` | `float` | — | Top edge position |
+| `width` | `float` | — | Rectangle width |
+| `height` | `float` | — | Rectangle height |
+| `corner_radius` | `float` | `0` | Corner roundness |
+
+**Returns:** Shape object:
+
+```json
+{
+    "id": "shape-89e52d2b7bce",
+    "name": "Rectangle",
+    "type": "rectangle",
+    "x": 10,
+    "y": 20,
+    "rotation": 0,
+    "visible": true,
+    "locked": false,
+    "bounds": [10, 20, 100, 50],
+    "width": 100,
+    "height": 50,
+    "corner_radius": 5,
+    "success": true
+}
+```
+
+### `draw_circle`
+
+Create a circle shape on the active document.
 
 **Parameters:**
 
 | Name | Type | Description |
 |------|------|-------------|
-| `x` | `float` | Left edge position |
-| `y` | `float` | Top edge position |
-| `width` | `float` | Rectangle width |
-| `height` | `float` | Rectangle height |
+| `x` | `float` | Center X position |
+| `y` | `float` | Center Y position |
+| `radius` | `float` | Circle radius |
 
-**Returns:**
+**Returns:** Shape object with `type: "circle"` and `radius` field.
 
-```json
-{
-    "success": true,
-    "x": 10,
-    "y": 20,
-    "width": 50,
-    "height": 25
-}
-```
+### `list_shapes`
+
+List all shapes on the active document's first page.
+
+**Returns:** Array of shape objects (in draw order).
+
+### `get_shape`
+
+Get a shape by its ID.
+
+**Parameters:**
+
+| Name | Type | Description |
+|------|------|-------------|
+| `shape_id` | `str` | Shape UUID |
+
+**Returns:** Shape object.
+
+### `delete_shape`
+
+Delete a shape by its ID.
+
+**Parameters:**
+
+| Name | Type | Description |
+|------|------|-------------|
+| `shape_id` | `str` | Shape UUID to remove |
+
+**Returns:** `{"success": true, "shape_id": "..."}`
+
+## Drawing Tools
+
+### `draw_rectangle`
+
+(Legacy — see Shape Tools above)
 
 ## Server
 

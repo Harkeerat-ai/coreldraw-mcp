@@ -1,8 +1,11 @@
 from typing import Any
 
 from coreldraw_mcp.api.backend import Backend
+from coreldraw_mcp.domain.circle import Circle
+from coreldraw_mcp.domain.rectangle import Rectangle
 from coreldraw_mcp.logger import get_logger
 from coreldraw_mcp.services.document_manager import DocumentManager
+from coreldraw_mcp.services.shape_manager import ShapeManager
 
 logger = get_logger(__name__)
 
@@ -20,9 +23,31 @@ def _doc_to_dict(doc: Any) -> dict[str, Any]:
     }
 
 
+def _shape_to_dict(shape: Any) -> dict[str, Any]:
+    d: dict[str, Any] = {
+        "id": shape.id,
+        "name": shape.name,
+        "type": shape.type.value,
+        "x": shape.x,
+        "y": shape.y,
+        "rotation": shape.rotation,
+        "visible": shape.visible,
+        "locked": shape.locked,
+        "bounds": list(shape.bounds),
+    }
+    if isinstance(shape, Rectangle):
+        d["width"] = shape.width
+        d["height"] = shape.height
+        d["corner_radius"] = shape.corner_radius
+    elif isinstance(shape, Circle):
+        d["radius"] = shape.radius
+    return d
+
+
 class MockBackend(Backend):
     def __init__(self) -> None:
         self._doc_mgr = DocumentManager()
+        self._shape_mgr = ShapeManager(self._doc_mgr)
         self._connected = False
 
     def connect(self) -> bool:
@@ -74,14 +99,32 @@ class MockBackend(Backend):
         return {"success": True, "path": path or "current"}
 
     def draw_rectangle(
-        self, x: float, y: float, width: float, height: float
+        self, x: float, y: float, width: float, height: float, corner_radius: float = 0
     ) -> dict[str, Any]:
-        logger.info("Mock draw_rectangle at (%.1f, %.1f) size %.1f x %.1f", x, y, width, height)
-        return {"success": True, "x": x, "y": y, "width": width, "height": height}
+        shape = self._shape_mgr.create_rectangle(x, y, width, height, corner_radius)
+        result = _shape_to_dict(shape)
+        result["success"] = True
+        return result
 
     def draw_circle(self, x: float, y: float, radius: float) -> dict[str, Any]:
-        logger.info("Mock draw_circle at (%.1f, %.1f) radius %.1f", x, y, radius)
-        return {"success": True, "x": x, "y": y, "radius": radius}
+        shape = self._shape_mgr.create_circle(x, y, radius)
+        result = _shape_to_dict(shape)
+        result["success"] = True
+        return result
+
+    def list_shapes(self) -> list[dict[str, Any]]:
+        shapes = self._shape_mgr.list_shapes()
+        return [_shape_to_dict(s) for s in shapes]
+
+    def get_shape(self, shape_id: str) -> dict[str, Any]:
+        shape = self._shape_mgr.get_shape(shape_id)
+        result = _shape_to_dict(shape)
+        result["success"] = True
+        return result
+
+    def delete_shape(self, shape_id: str) -> dict[str, Any]:
+        self._shape_mgr.delete_shape(shape_id)
+        return {"success": True, "shape_id": shape_id}
 
     def add_text(
         self, x: float, y: float, text: str, font_size: float = 12

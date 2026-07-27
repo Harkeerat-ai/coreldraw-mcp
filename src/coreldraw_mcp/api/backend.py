@@ -34,13 +34,22 @@ class Backend(ABC):
 
     @abstractmethod
     def draw_rectangle(
-        self, x: float, y: float, width: float, height: float
+        self, x: float, y: float, width: float, height: float, corner_radius: float = 0
     ) -> dict[str, Any]: ...
 
     @abstractmethod
     def draw_circle(
         self, x: float, y: float, radius: float
     ) -> dict[str, Any]: ...
+
+    @abstractmethod
+    def list_shapes(self) -> list[dict[str, Any]]: ...
+
+    @abstractmethod
+    def get_shape(self, shape_id: str) -> dict[str, Any]: ...
+
+    @abstractmethod
+    def delete_shape(self, shape_id: str) -> dict[str, Any]: ...
 
     @abstractmethod
     def add_text(

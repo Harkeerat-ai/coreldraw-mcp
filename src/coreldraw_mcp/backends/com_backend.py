@@ -46,14 +46,24 @@ class COMBackend(Backend):
         raise NotImplementedError(msg)
 
     def draw_rectangle(
-        self, x: float, y: float, width: float, height: float
+        self, x: float, y: float, width: float, height: float, corner_radius: float = 0
     ) -> dict[str, Any]:
         msg = "COMBackend not yet implemented"
         raise NotImplementedError(msg)
 
-    def draw_circle(
-        self, x: float, y: float, radius: float
-    ) -> dict[str, Any]:
+    def draw_circle(self, x: float, y: float, radius: float) -> dict[str, Any]:
+        msg = "COMBackend not yet implemented"
+        raise NotImplementedError(msg)
+
+    def list_shapes(self) -> list[dict[str, Any]]:
+        msg = "COMBackend not yet implemented"
+        raise NotImplementedError(msg)
+
+    def get_shape(self, shape_id: str) -> dict[str, Any]:
+        msg = "COMBackend not yet implemented"
+        raise NotImplementedError(msg)
+
+    def delete_shape(self, shape_id: str) -> dict[str, Any]:
         msg = "COMBackend not yet implemented"
         raise NotImplementedError(msg)
 
